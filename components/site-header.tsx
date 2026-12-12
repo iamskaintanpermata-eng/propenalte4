@@ -9,11 +9,12 @@ const NAV = [
   { href: '/', label: 'Beranda' },
   { href: '/lapor', label: 'Buat Laporan' },
   { href: '/status', label: 'Cek Status' },
-  { href: '/admin', label: 'Dashboard Admin' },
 ]
 
 export function SiteHeader() {
   const pathname = usePathname()
+
+  if (pathname.startsWith('/admin')) return null
 
   return (
     <header className="sticky top-0 z-50 border-b bg-background/90 backdrop-blur">

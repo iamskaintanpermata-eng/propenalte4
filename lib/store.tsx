@@ -105,7 +105,11 @@ export function ReportsProvider({ children }: { children: React.ReactNode }) {
           dispatch({
             type: 'hydrate',
             state: {
-              reports: parsed.reports,
+              reports: parsed.reports.map((report) =>
+                report.id === 'ECO-0001'
+                  ? { ...report, photo: '/images/laporan-admin-demo.png' }
+                  : report,
+              ),
               evaluations: parsed.evaluations,
               evaluationHistory: Array.isArray(parsed.evaluationHistory) ? parsed.evaluationHistory : [],
             },

@@ -185,7 +185,7 @@ export const SEED_REPORTS: Report[] = [
     areaId: 'a2',
     type: 'pembuangan-sembarangan',
     description: 'Kantong plastik berisi sampah rumah tangga dibuang di pinggir selokan belakang gedung.',
-    photo: '/images/laporan-1.png',
+    photo: '/images/laporan-admin-demo.png',
     createdAt: '2026-12-01T01:12:00.000Z',
     status: 'selesai',
     priority: 'tinggi',
