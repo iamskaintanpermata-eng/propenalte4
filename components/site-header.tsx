@@ -9,6 +9,7 @@ const NAV = [
   { href: '/', label: 'Beranda' },
   { href: '/lapor', label: 'Buat Laporan' },
   { href: '/status', label: 'Cek Status' },
+  { href: '/admin/login', label: 'Login Admin' },
 ]
 
 export function SiteHeader() {
