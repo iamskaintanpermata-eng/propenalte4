@@ -200,7 +200,7 @@ export function ReportDetailPanel({
             Verifikasi & Prioritas Penanganan
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Pastikan lokasi, waktu, jenis laporan, keterangan, dan foto bukti sudah jelas sebelum memverifikasi laporan.
+            Cek dulu lokasi, waktu, jenis laporan, keterangan, sama fotonya udah jelas belum.
           </p>
 
           {!rejectMode ? (
@@ -234,7 +234,7 @@ export function ReportDetailPanel({
                   id={`verify-note-${report.id}`}
                   value={verifyNote}
                   onChange={(e) => setVerifyNote(e.target.value)}
-                  placeholder="Contoh: Lokasi dan foto jelas. Siap ditugaskan."
+                  placeholder="Contoh: Lokasi sama fotonya jelas, bisa ditugasin."
                   className={fieldClass}
                 />
               </div>
@@ -245,7 +245,7 @@ export function ReportDetailPanel({
                   onClick={() => {
                     verifyReport(report.id, priorityInput, verifyNote.trim())
                     setVerifyNote('')
-                    notify(`Laporan ${report.id} diverifikasi dengan prioritas ${PRIORITY_LABEL[priorityInput]}.`)
+                    notify(`Laporan ${report.id} udah dicek. Prioritasnya ${PRIORITY_LABEL[priorityInput].toLowerCase()}.`)
                   }}
                 >
                   <ShieldCheck aria-hidden="true" />
@@ -268,7 +268,7 @@ export function ReportDetailPanel({
                   rows={2}
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
-                  placeholder="Contoh: Foto bukti kurang jelas atau titik lokasi berada di luar kawasan kampus."
+                  placeholder="Contoh: Fotonya kurang jelas atau lokasinya di luar kampus."
                   className={fieldClass}
                 />
               </div>
@@ -281,7 +281,7 @@ export function ReportDetailPanel({
                     rejectReport(report.id, rejectReason.trim())
                     setRejectMode(false)
                     setRejectReason('')
-                    notify(`Laporan ${report.id} ditolak.`)
+                    notify(`Laporan ${report.id} udah ditolak.`)
                   }}
                 >
                   Konfirmasi Tolak
@@ -306,7 +306,7 @@ export function ReportDetailPanel({
                 type="button"
                 onClick={() => {
                   setPriority(report.id, p)
-                  notify(`Prioritas ${report.id} diperbarui menjadi ${PRIORITY_LABEL[p]}.`)
+                  notify(`Prioritas laporan ${report.id} diganti jadi ${PRIORITY_LABEL[p].toLowerCase()}.`)
                 }}
                 className={cn(
                   'rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors',
@@ -328,7 +328,7 @@ export function ReportDetailPanel({
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-2 text-sm font-bold">
               <UserCheck className="size-4 text-primary" aria-hidden="true" />
-              {assignedOfficer ? 'Petugas Lapangan Ditugaskan' : 'Tugaskan Petugas Lapangan'}
+              {assignedOfficer ? 'Petugas yang ditugasin' : 'Tugasin petugas'}
             </span>
             {assignedOfficer && (
               <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
@@ -358,10 +358,10 @@ export function ReportDetailPanel({
                 const chosen = OFFICERS.find((o) => o.id === selectedOfficerId)
                 if (!chosen) return
                 assignOfficer(report.id, chosen.id, chosen.name)
-                notify(`${chosen.name} ditugaskan menangani ${report.id}.`)
+                notify(`${chosen.name} udah ditugasin buat nangani ${report.id}.`)
               }}
             >
-              {assignedOfficer ? 'Alihkan Petugas' : 'Tugaskan Petugas'}
+              {assignedOfficer ? 'Ganti petugas' : 'Tugasin'}
             </Button>
           </div>
         </section>
@@ -372,18 +372,18 @@ export function ReportDetailPanel({
         <section className="flex flex-col gap-3 rounded-xl border bg-background p-4" aria-label="Catat tindak lanjut petugas">
           <div className="flex items-center gap-2 text-sm font-bold">
             <Wrench className="size-4 text-primary" aria-hidden="true" />
-            Catat Tindak Lanjut Petugas
+            Catat progres petugas
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`officer-note-${report.id}`} className="text-xs font-medium">
-              Catatan progres di lapangan ({assignedOfficer?.name ?? 'Petugas'})
+              Catatan progres di lapangan ({assignedOfficer?.name ?? 'petugas'})
             </label>
             <textarea
               id={`officer-note-${report.id}`}
               rows={2}
               value={officerNote}
               onChange={(e) => setOfficerNote(e.target.value)}
-              placeholder="Contoh: Petugas tiba di lokasi dan mulai mengangkut kantong sampah."
+              placeholder="Contoh: Udah sampai lokasi, mulai ngangkut sampah."
               className={fieldClass}
             />
           </div>
@@ -394,7 +394,7 @@ export function ReportDetailPanel({
               onChange={(e) => setVisibleToReporter(e.target.checked)}
               className="accent-[var(--primary)]"
             />
-            Izinkan pelapor melihat catatan progres ini pada halaman Cek Status
+            Biar pelapor bisa lihat catatan ini di halaman cek status
           </label>
           <Button
             type="button"
@@ -408,10 +408,10 @@ export function ReportDetailPanel({
                 visibleToReporter,
               )
               setOfficerNote('')
-              notify(`Progres penanganan ${report.id} dicatat (${visibleToReporter ? 'terlihat pelapor' : 'catatan internal'}).`)
+              notify(`Progres ${report.id} udah dicatat (${visibleToReporter ? 'bisa dilihat pelapor' : 'catatan internal'}).`)
             }}
           >
-            Catat Progres Penanganan
+            Simpan progres
           </Button>
         </section>
       )}
@@ -421,10 +421,10 @@ export function ReportDetailPanel({
         <section className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4" aria-label="Selesaikan laporan">
           <div className="flex items-center gap-2 text-sm font-bold text-primary">
             <ClipboardCheck className="size-4" aria-hidden="true" />
-            Konfirmasi & Selesaikan Laporan
+            Tandai laporan selesai
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Catat laporan selesai berdasarkan konfirmasi atau bukti penanganan dari petugas. Status akan langsung diperbarui untuk pelapor.
+            Kalau udah beres, isi ringkasan atau bukti penanganannya. Statusnya bakal langsung kelihatan ke pelapor.
           </p>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`complete-note-${report.id}`} className="text-xs font-medium">
@@ -435,7 +435,7 @@ export function ReportDetailPanel({
               rows={2}
               value={completeNote}
               onChange={(e) => setCompleteNote(e.target.value)}
-              placeholder="Contoh: Sampah sudah dibersihkan dan diangkut ke TPS kampus."
+              placeholder="Contoh: Sampahnya udah dibersihin dan diangkut ke TPS kampus."
               className={fieldClass}
             />
           </div>
@@ -449,11 +449,11 @@ export function ReportDetailPanel({
               completeReport(report.id, completeNote.trim(), proofPhoto)
               setCompleteNote('')
               setProofPhoto(null)
-              notify(`Laporan ${report.id} ditandai selesai dan tercatat dalam riwayat lokasi.`)
+              notify(`Laporan ${report.id} udah ditandai selesai.`)
             }}
           >
             <CheckCircle2 aria-hidden="true" />
-            Tandai Laporan Selesai
+            Selesaiin laporan
           </Button>
         </section>
       )}
@@ -461,7 +461,7 @@ export function ReportDetailPanel({
       {/* Riwayat lengkap (internal + publik) */}
       <div className="flex flex-col gap-3 border-t pt-4">
         <div className="flex items-center justify-between gap-2">
-          <h4 className="text-sm font-bold">Riwayat Penanganan</h4>
+          <h4 className="text-sm font-bold">Riwayat laporan</h4>
           <Link
             href={`/status?id=${report.id}`}
             className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"

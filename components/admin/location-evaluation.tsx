@@ -54,11 +54,11 @@ function AreaEvaluationCard({
             {area.hasSignage ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-accent/70 px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
                 <AlertTriangle className="size-3.5" aria-hidden="true" />
-                Terpasang Papan Larangan
+                Ada papan larangan
               </span>
             ) : (
               <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-                Belum Ada Papan Larangan
+                Belum ada papan larangan
               </span>
             )}
           </div>
@@ -79,9 +79,8 @@ function AreaEvaluationCard({
         <div className="flex items-start gap-2.5 rounded-lg bg-accent/25 px-3.5 py-2.5 text-xs leading-relaxed text-accent-foreground">
           <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <p>
-            <strong>Perhatian Evaluasi Pencegahan:</strong> Lokasi ini sudah memiliki papan larangan, namun masih tercatat{' '}
-            {areaReports.length} laporan pembuangan sampah ({completedReports.length} sudah selesai ditangani). Tentukan
-            tindak lanjut pencegahan seperti peningkatan pengawasan atau penegasan sanksi.
+            <strong>Perlu dicek:</strong> Di sini udah ada papan larangan, tapi masih ada {areaReports.length} laporan{' '}
+            ({completedReports.length} udah selesai). Coba tentuin langkah biar nggak kejadian lagi.
           </p>
         </div>
       )}
@@ -95,7 +94,7 @@ function AreaEvaluationCard({
           </h4>
           {areaReports.length === 0 ? (
             <p className="rounded-lg border bg-background p-3 text-xs text-muted-foreground">
-              Belum ada riwayat laporan di lokasi ini.
+              Belum ada laporan di lokasi ini.
             </p>
           ) : (
             <ul className="flex flex-col gap-2">
@@ -151,15 +150,15 @@ function AreaEvaluationCard({
         >
           <h4 className="flex items-center gap-1.5 text-sm font-bold">
             <ClipboardList className="size-4 text-primary" aria-hidden="true" />
-            Evaluasi & Tindak Lanjut Pencegahan
+            Evaluasi & langkah selanjutnya
           </h4>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Tentukan langkah pencegahan agar pembuangan liar tidak terulang di area ini.
+            Pilih langkah biar pembuangan sampah di sini nggak terulang lagi.
           </p>
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`action-${area.id}`} className="text-xs font-medium">
-              Jenis tindak lanjut pencegahan
+              Langkah yang mau diambil
             </label>
             <select
               id={`action-${area.id}`}
@@ -180,7 +179,7 @@ function AreaEvaluationCard({
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`eval-note-${area.id}`} className="text-xs font-medium">
-              Catatan evaluasi admin
+              Catatan kamu
             </label>
             <textarea
               id={`eval-note-${area.id}`}
@@ -190,18 +189,18 @@ function AreaEvaluationCard({
                 setNote(e.target.value)
                 setSavedBanner(false)
               }}
-              placeholder="Contoh: Sudah ada papan larangan namun masih terjadi pembuangan berulang. Jadwalkan patroli rutin & penegasan sanksi."
+              placeholder="Contoh: Udah ada papan larangan tapi masih kejadian. Coba jadwalkan patroli rutin."
               className={fieldClass}
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" size="sm">
-              Simpan Evaluasi Lokasi
+              Simpan catatan
             </Button>
             {savedBanner && (
               <span role="status" className="text-xs font-semibold text-primary">
-                Evaluasi tersimpan.
+                Catatannya udah disimpan.
               </span>
             )}
           </div>
@@ -247,9 +246,9 @@ export function LocationEvaluation({ onSelectReport }: { onSelectReport: (id: st
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
-          <h2 className="text-lg font-bold">Riwayat Penanganan & Evaluasi Lokasi</h2>
+          <h2 className="text-lg font-bold">Riwayat laporan & evaluasi lokasi</h2>
           <p className="text-sm text-muted-foreground">
-            {signageAlertCount} area berpapan larangan telah ditangani dan perlu evaluasi pencegahan · {evaluatedCount} area sudah dievaluasi.
+            {signageAlertCount} area berpapan larangan udah ditangani dan perlu dicek · {evaluatedCount} area udah dievaluasi.
           </p>
         </div>
         <div className="flex gap-2">
@@ -259,7 +258,7 @@ export function LocationEvaluation({ onSelectReport }: { onSelectReport: (id: st
             variant={!onlySignage ? 'default' : 'outline'}
             onClick={() => setOnlySignage(false)}
           >
-            Semua Area ({AREAS.length})
+            Semua area ({AREAS.length})
           </Button>
           <Button
             type="button"
@@ -267,7 +266,7 @@ export function LocationEvaluation({ onSelectReport }: { onSelectReport: (id: st
             variant={onlySignage ? 'default' : 'outline'}
             onClick={() => setOnlySignage(true)}
           >
-            Berpapan Larangan ({AREAS.filter((a) => a.hasSignage).length})
+            Ada papan larangan ({AREAS.filter((a) => a.hasSignage).length})
           </Button>
         </div>
       </div>

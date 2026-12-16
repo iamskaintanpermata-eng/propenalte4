@@ -12,7 +12,30 @@ import {
   type Status,
 } from './data'
 
-const STORAGE_KEY = 'ecogis-unand-state-v1'
+const STORAGE_KEY = 'ecogis-unand-state-v2'
+const LEGACY_STORAGE_KEY = 'ecogis-unand-state-v1'
+const LEGACY_DEMO_REPORT_IDS = new Set([
+  'ECO-0001',
+  'ECO-0002',
+  'ECO-0003',
+  'ECO-0004',
+  'ECO-0005',
+  'ECO-0006',
+  'ECO-0007',
+  'ECO-0008',
+])
+const LEGACY_OFFICER_NAMES: Record<string, string> = {
+  'Rahmat Hidayat': 'intaia',
+  'Siti Aisyah': 'nn',
+  'Andi Saputra': 'alimu',
+}
+
+function updateLegacyOfficerNames(text: string) {
+  return Object.entries(LEGACY_OFFICER_NAMES).reduce(
+    (updated, [oldName, newName]) => updated.split(oldName).join(newName),
+    text,
+  )
+}
 
 interface State {
   reports: Report[]
@@ -30,7 +53,6 @@ const DEFAULT_STATE: State = {
 
 type Action =
   | { type: 'hydrate'; state: State }
-  | { type: 'reset' }
   | { type: 'add'; report: Report }
   | { type: 'transition'; id: string; status: Status; entry: HistoryEntry; patch?: Partial<Report> }
   | { type: 'patch'; id: string; patch: Partial<Report> }
@@ -40,8 +62,6 @@ function reducer(state: State, action: Action): State {
   switch (action.type) {
     case 'hydrate':
       return action.state
-    case 'reset':
-      return DEFAULT_STATE
     case 'add':
       return { ...state, reports: [action.report, ...state.reports] }
     case 'transition':
@@ -85,7 +105,6 @@ interface StoreValue extends State {
   recordOfficerUpdate: (id: string, officerName: string, note: string, visibleToReporter?: boolean) => void
   completeReport: (id: string, note: string, proofPhoto: string | null) => void
   saveEvaluation: (evaluation: Evaluation) => void
-  resetDemoData: () => void
 }
 
 const StoreContext = createContext<StoreValue | null>(null)
@@ -98,22 +117,32 @@ export function ReportsProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY)
+      const currentRaw = window.localStorage.getItem(STORAGE_KEY)
+      const legacyRaw = window.localStorage.getItem(LEGACY_STORAGE_KEY)
+      const raw = currentRaw ?? legacyRaw
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<State>
         if (Array.isArray(parsed.reports) && parsed.evaluations && typeof parsed.evaluations === 'object') {
+          const nextState: State = {
+            reports: parsed.reports
+              .filter((report) => currentRaw || !LEGACY_DEMO_REPORT_IDS.has(report.id))
+              .map((report) => ({
+                ...report,
+                history: report.history.map((entry) => ({
+                  ...entry,
+                  actor: updateLegacyOfficerNames(entry.actor),
+                  note: updateLegacyOfficerNames(entry.note),
+                })),
+              })),
+            evaluations: parsed.evaluations,
+            evaluationHistory: Array.isArray(parsed.evaluationHistory) ? parsed.evaluationHistory : [],
+          }
           dispatch({
             type: 'hydrate',
-            state: {
-              reports: parsed.reports.map((report) =>
-                report.id === 'ECO-0001'
-                  ? { ...report, photo: '/images/laporan-admin-demo.png' }
-                  : report,
-              ),
-              evaluations: parsed.evaluations,
-              evaluationHistory: Array.isArray(parsed.evaluationHistory) ? parsed.evaluationHistory : [],
-            },
+            state: nextState,
           })
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState))
+          window.localStorage.removeItem(LEGACY_STORAGE_KEY)
         }
       }
     } catch {
@@ -151,7 +180,7 @@ export function ReportsProvider({ children }: { children: React.ReactNode }) {
           priority: null,
           officerId: null,
           proofPhoto: null,
-          history: [{ at, status: 'menunggu', note: 'Laporan diterima sistem.', actor: 'Sistem', visibleToReporter: true }],
+          history: [{ at, status: 'menunggu', note: 'Laporannya udah masuk.', actor: 'Sistem', visibleToReporter: true }],
         },
       })
       return id
@@ -169,14 +198,14 @@ export function ReportsProvider({ children }: { children: React.ReactNode }) {
           id,
           status: 'diverifikasi',
           patch: { priority },
-          entry: { at: now(), status: 'diverifikasi', note: note || 'Laporan valid dan terverifikasi.', actor: 'Admin', visibleToReporter: true },
+          entry: { at: now(), status: 'diverifikasi', note: note || 'Laporannya valid dan udah terverifikasi.', actor: 'Admin', visibleToReporter: true },
         }),
       rejectReport: (id, note) =>
         dispatch({
           type: 'transition',
           id,
           status: 'ditolak',
-          entry: { at: now(), status: 'ditolak', note: note || 'Laporan tidak memenuhi kelengkapan data.', actor: 'Admin', visibleToReporter: true },
+          entry: { at: now(), status: 'ditolak', note: note || 'Data laporannya belum lengkap, jadi belum bisa diproses.', actor: 'Admin', visibleToReporter: true },
         }),
       setPriority: (id, priority) => dispatch({ type: 'patch', id, patch: { priority } }),
       assignOfficer: (id, officerId, officerName) =>
@@ -185,7 +214,7 @@ export function ReportsProvider({ children }: { children: React.ReactNode }) {
           id,
           status: 'ditugaskan',
           patch: { officerId },
-          entry: { at: now(), status: 'ditugaskan', note: `Petugas lapangan ditugaskan ke lokasi (${officerName}).`, actor: 'Admin', visibleToReporter: true },
+          entry: { at: now(), status: 'ditugaskan', note: `${officerName} udah ditugasin ke lokasi.`, actor: 'Admin', visibleToReporter: true },
         }),
       recordOfficerUpdate: (id, officerName, note, visibleToReporter = true) =>
         dispatch({
@@ -195,7 +224,7 @@ export function ReportsProvider({ children }: { children: React.ReactNode }) {
           entry: {
             at: now(),
             status: 'ditangani',
-            note: note || 'Petugas mulai menangani lokasi.',
+            note: note || 'Petugas udah mulai menangani lokasi.',
             actor: officerName,
             visibleToReporter,
           },
@@ -206,17 +235,9 @@ export function ReportsProvider({ children }: { children: React.ReactNode }) {
           id,
           status: 'selesai',
           patch: { proofPhoto },
-          entry: { at: now(), status: 'selesai', note: note || 'Laporan selesai ditangani.', actor: 'Admin', visibleToReporter: true },
+          entry: { at: now(), status: 'selesai', note: note || 'Laporannya udah selesai ditangani.', actor: 'Admin', visibleToReporter: true },
         }),
       saveEvaluation: (evaluation) => dispatch({ type: 'evaluate', evaluation }),
-      resetDemoData: () => {
-        try {
-          window.localStorage.removeItem(STORAGE_KEY)
-        } catch {
-          // Ignore storage error
-        }
-        dispatch({ type: 'reset' })
-      },
     }),
     [state, submitReport],
   )

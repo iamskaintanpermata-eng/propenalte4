@@ -20,17 +20,17 @@ export function OfficerMonitor({ onSelectReport }: { onSelectReport: (id: string
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 id="unassigned-heading" className="text-lg font-bold">
-              Laporan Belum Ditangani / Belum Ditugaskan ({unassignedQueue.length})
+              Laporan yang belum ditangani ({unassignedQueue.length})
             </h2>
             <p className="text-sm text-muted-foreground">
-              Laporan berstatus menunggu verifikasi atau terverifikasi yang belum memiliki petugas lapangan.
+              Ini laporan yang masih nunggu verifikasi atau belum kebagian petugas.
             </p>
           </div>
         </div>
 
         {unassignedQueue.length === 0 ? (
           <p className="rounded-lg border bg-background p-4 text-sm text-muted-foreground">
-            Semua laporan masuk yang valid sudah ditugaskan ke petugas lapangan.
+            Sip, semua laporan valid udah kebagian petugas.
           </p>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
@@ -67,10 +67,10 @@ export function OfficerMonitor({ onSelectReport }: { onSelectReport: (id: string
                         ))}
                       </div>
                     ) : (
-                      <span className="text-xs text-muted-foreground">Perlu verifikasi sebelum penugasan</span>
+                      <span className="text-xs text-muted-foreground">Verifikasi dulu sebelum ditugasin ya</span>
                     )}
                     <Button type="button" size="xs" variant="outline" onClick={() => onSelectReport(report.id)}>
-                      Periksa
+                      Cek
                       <ArrowRight className="size-3" aria-hidden="true" />
                     </Button>
                   </div>
@@ -85,10 +85,10 @@ export function OfficerMonitor({ onSelectReport }: { onSelectReport: (id: string
       <section className="flex flex-col gap-3" aria-labelledby="officers-heading">
         <div>
           <h2 id="officers-heading" className="text-lg font-bold">
-            Pantauan Tindak Lanjut Petugas Lapangan
+            Pantau tindak lanjut petugas
           </h2>
           <p className="text-sm text-muted-foreground">
-            Daftar penugasan aktif dan riwayat penyelesaian untuk setiap petugas zona kampus.
+            Lihat tugas yang lagi jalan sama riwayat selesai tiap petugas.
           </p>
         </div>
 
@@ -122,7 +122,7 @@ export function OfficerMonitor({ onSelectReport }: { onSelectReport: (id: string
 
                 {active.length === 0 ? (
                   <p className="rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
-                    Tidak ada tugas aktif saat ini.
+                    Lagi nggak ada tugas aktif.
                   </p>
                 ) : (
                   <ul className="flex flex-col gap-2.5">
@@ -152,7 +152,7 @@ export function OfficerMonitor({ onSelectReport }: { onSelectReport: (id: string
                               {formatDateTime(r.createdAt)}
                             </span>
                             <Button type="button" size="xs" variant="outline" onClick={() => onSelectReport(r.id)}>
-                              Kelola
+                              Lihat
                             </Button>
                           </div>
                         </li>

@@ -20,12 +20,12 @@ export default async function AdminLoginPage({
         <p className="text-xs font-semibold tracking-wider text-primary uppercase">Area Khusus</p>
         <h1 className="mt-2 text-2xl font-bold">Login Admin EcoGis</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Masuk untuk mengelola laporan dan penugasan petugas.
+          Masuk dulu buat ngelola laporan dan tugas petugas.
         </p>
 
         {error === '1' && (
           <p role="alert" className="mt-5 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-            Password tidak sesuai. Silakan coba lagi.
+            Passwordnya belum cocok, coba lagi ya.
           </p>
         )}
 
@@ -45,12 +45,12 @@ export default async function AdminLoginPage({
             type="submit"
             className="h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           >
-            Masuk ke Dashboard
+            Masuk ke dashboard
           </button>
         </form>
 
         <Link href="/" className="mt-5 inline-block text-sm text-muted-foreground hover:text-foreground">
-          Kembali ke situs publik
+          Balik ke situs utama
         </Link>
       </section>
     </main>

@@ -7,7 +7,6 @@ import {
   ClipboardCheck,
   Clock,
   MapPin,
-  RotateCcw,
   Search,
   ShieldCheck,
   UserCheck,
@@ -15,7 +14,6 @@ import {
 } from 'lucide-react'
 import { CampusMap, MapLegend } from '@/components/map'
 import { StatusBadge, fieldClass } from '@/components/report-ui'
-import { Button } from '@/components/ui/button'
 import {
   AREAS,
   OFFICERS,
@@ -36,7 +34,7 @@ type Tab = 'laporan' | 'petugas' | 'evaluasi'
 type StatusFilter = 'semua' | 'belum-ditangani' | 'proses' | Status
 
 export function AdminDashboard() {
-  const { reports, resetDemoData } = useReports()
+  const { reports } = useReports()
   const [tab, setTab] = useState<Tab>('laporan')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('semua')
   const [areaFilter, setAreaFilter] = useState<string>('semua')
@@ -114,27 +112,12 @@ export function AdminDashboard() {
       {/* Header Admin */}
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col gap-1">
-          <p className="text-xs font-semibold tracking-wider text-primary uppercase">Panel Admin Kebersihan Kampus UNAND</p>
+          <p className="text-xs font-semibold tracking-wider text-primary uppercase">Panel admin kebersihan kampus UNAND</p>
           <h1 className="text-3xl font-bold tracking-tight text-balance">Dashboard Admin EcoGis</h1>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Periksa laporan masuk pada peta, verifikasi & tentukan prioritas, tugaskan petugas lapangan, pantau penyelesaian,
-            serta evaluasi area berpapan larangan.
+            Cek laporan yang masuk, tentuin prioritas, terus tugasin petugas. Pantau progresnya dan lihat area yang perlu dievaluasi.
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            resetDemoData()
-            setStatusFilter('semua')
-            setAreaFilter('semua')
-            setSearch('')
-          }}
-        >
-          <RotateCcw aria-hidden="true" />
-          Reset Data Demo
-        </Button>
       </div>
 
       {/* Ringkasan KPI */}
@@ -221,7 +204,7 @@ export function AdminDashboard() {
           )}
         >
           <MapPin className="size-4" aria-hidden="true" />
-          Peta & Laporan Masuk ({reports.length})
+          Peta & laporan masuk ({reports.length})
         </button>
 
         <button
@@ -235,7 +218,7 @@ export function AdminDashboard() {
           )}
         >
           <UserCheck className="size-4" aria-hidden="true" />
-          Penugasan & Petugas ({counts.menunggu + counts.diverifikasi + counts.proses})
+          Penugasan & petugas ({counts.menunggu + counts.diverifikasi + counts.proses})
         </button>
 
         <button
@@ -249,7 +232,7 @@ export function AdminDashboard() {
           )}
         >
           <ClipboardCheck className="size-4" aria-hidden="true" />
-          Riwayat & Evaluasi Lokasi
+          Riwayat & evaluasi lokasi
           {counts.signageNeedsEval > 0 && (
             <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-bold text-accent-foreground">
               {counts.signageNeedsEval}
@@ -265,7 +248,7 @@ export function AdminDashboard() {
             {/* Peta Laporan Admin */}
             <section className="flex flex-col gap-3 rounded-2xl border bg-card p-4" aria-label="Peta laporan masuk">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-bold">Peta Sebaran Pengaduan ({filtered.length})</h2>
+                <h2 className="text-sm font-bold">Sebaran laporan ({filtered.length})</h2>
                 <MapLegend />
               </div>
               <div className="isolate h-[340px] overflow-hidden rounded-xl border">
@@ -290,7 +273,7 @@ export function AdminDashboard() {
                     aria-label="Cari laporan"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Cari ID, email pelapor, lokasi, atau keterangan..."
+                    placeholder="Cari ID, email pelapor, lokasi, atau keterangannya..."
                     className={cn(fieldClass, 'pl-9')}
                   />
                 </div>
@@ -340,7 +323,9 @@ export function AdminDashboard() {
               {/* List Laporan */}
               {filtered.length === 0 ? (
                 <p className="rounded-xl border bg-background p-6 text-center text-sm text-muted-foreground">
-                  Tidak ada laporan yang cocok dengan filter saat ini.
+                  {reports.length === 0
+                    ? 'Belum ada laporan nih. Laporan yang kamu buat nanti bakal muncul di sini.'
+                    : 'Belum ada laporan yang cocok nih. Coba ubah filter atau kata kuncinya.'}
                 </p>
               ) : (
                 <ul className="flex max-h-[560px] flex-col gap-2.5 overflow-y-auto pr-1">
@@ -406,7 +391,7 @@ export function AdminDashboard() {
               <ReportDetailPanel key={selectedReport.id} report={selectedReport} onFocusMap={setMapFocus} />
             ) : (
               <div className="rounded-2xl border bg-card p-8 text-center text-sm text-muted-foreground">
-                Pilih salah satu laporan dari peta atau daftar untuk melihat detail dan memproses tindak lanjut.
+                Pilih laporan dari peta atau daftar buat lihat detail dan tindak lanjutnya.
               </div>
             )}
           </div>

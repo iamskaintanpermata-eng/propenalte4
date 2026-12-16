@@ -24,7 +24,9 @@ export function PublicMapSection() {
             Peta laporan kampus
           </h2>
           <p className="leading-relaxed text-muted-foreground">
-            {`${visible.length} laporan tercatat, ${done} sudah selesai ditangani. Detail pelapor tidak ditampilkan untuk publik.`}
+            {visible.length === 0
+              ? 'Belum ada laporan yang masuk. Laporan baru bakal muncul di sini.'
+              : `${visible.length} laporan tercatat, ${done} sudah selesai ditangani. Detail pelapor tidak ditampilkan untuk publik.`}
           </p>
         </div>
         <MapLegend />
